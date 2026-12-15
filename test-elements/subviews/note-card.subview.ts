@@ -7,14 +7,14 @@ export class NoteCard {
   readonly root: Locator;
   readonly titleHeading: Locator;
   readonly bodyParagraph: Locator;
-  readonly dateParagraph: Locator;
+  readonly editedDate: Locator;
   readonly checkbox: Locator;
 
   constructor(root: Locator) {
     this.root = root;
     this.titleHeading = root.getByRole('heading', { level: 2 });
     this.bodyParagraph = root.locator('p').first();
-    this.dateParagraph = root.locator('p').nth(1);
+    this.editedDate = root.locator('time');
     this.checkbox = root.getByRole('checkbox', { includeHidden: true });
   }
 

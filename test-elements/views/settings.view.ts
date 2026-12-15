@@ -25,13 +25,13 @@ export class SettingsView {
   }
 
   getSidebarTab(label: string) {
-    return this.page.locator('aside button').filter({ hasText: label }).first();
+    return this.page
+      .getByRole('navigation', { name: 'Settings sections' })
+      .getByRole('button', { name: label, exact: true });
   }
 
   getPrimaryActionButton(label: string) {
-    return this.page
-      .locator('button:visible')
-      .filter({ hasText: new RegExp(`^${escapeRegExp(label)}$`) });
+    return this.page.locator('section').getByRole('button', { name: label, exact: true });
   }
 
   async openTab(label: string) {
@@ -39,10 +39,6 @@ export class SettingsView {
   }
 
   async goBackToWorkspace() {
-    await this.backButton.click();
+    await this.closeButton.or(this.backButton).filter({ visible: true }).click();
   }
-}
-
-function escapeRegExp(value: string) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }

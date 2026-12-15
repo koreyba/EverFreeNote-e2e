@@ -6,7 +6,7 @@ import type { Locator, Page } from '@playwright/test';
 export class ReadView {
   readonly noteText: Locator;
   readonly editorContainer: Locator;
-  readonly deleteButton: Locator;
+  readonly deleteMenuItem: Locator;
   readonly deleteIndexButton: Locator;
   readonly editButton: Locator;
   readonly moreActionsButton: Locator;
@@ -20,7 +20,7 @@ export class ReadView {
   constructor(page: Page) {
     this.noteText = page.locator('.note-content');
     this.editorContainer = page.getByTestId('editor-container');
-    this.deleteButton = page.locator('[data-cy="note-delete-button"]');
+    this.deleteMenuItem = page.getByRole('menuitem', { name: 'Delete note', exact: true });
     this.deleteIndexButton = page.locator('[data-cy="note-delete-index-button"]');
     this.editButton = this.editorContainer.getByRole('button', { name: 'Edit', exact: true });
     this.moreActionsButton = page.getByRole('button', { name: 'More actions' });
@@ -39,7 +39,8 @@ export class ReadView {
   }
 
   async deleteNote() {
-    await this.deleteButton.click();
+    await this.moreActionsButton.click();
+    await this.deleteMenuItem.click();
   }
 
   async openShareDialog() {

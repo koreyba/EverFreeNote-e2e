@@ -15,7 +15,7 @@ export class ExportNotesDialog {
   constructor(page: Page) {
     this.dialog = page.getByRole('dialog', { name: 'Export notes to .enex' });
     this.titleHeading = this.dialog.getByRole('heading', { name: 'Export notes to .enex' });
-    this.searchInput = this.dialog.getByRole('textbox', { name: 'Search by title or text' });
+    this.searchInput = this.dialog.getByRole('searchbox', { name: 'Search by title or text' });
     this.selectedCounter = this.dialog.getByText(/Selected: \d+ of \d+/);
     this.selectAllButton = this.dialog.getByRole('button', { name: 'Select all' });
     this.exportButton = this.dialog.getByRole('button', { name: 'Export' });
