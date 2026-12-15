@@ -1,7 +1,6 @@
 import { expect, test } from '../test-elements/fixtures/page-objects.fixture';
 import { deleteNotesWithGivenTitleIfFound } from '../test-api/flows/notes.api.flow';
 
-
 let createdNoteTitle = '';
 let shouldCleanupCreatedNote = true;
 
@@ -68,10 +67,9 @@ test.describe('notes crud', () => {
         });
         await a11y.captureViolationScreenshots(page, testInfo);
       }
-      expect.soft(
-        a11y.hasViolations(),
-        'Accessibility scan on "Editor View" should have no violations',
-      ).toBe(false);
+      expect
+        .soft(a11y.hasViolations(), 'Accessibility scan on "Editor View" should have no violations')
+        .toBe(false);
     });
 
     await test.step('save the note', async () => {
@@ -106,12 +104,25 @@ test.describe('notes crud', () => {
         'Top note card body should match the created note body text',
       ).toHaveText(noteBodyText);
 
-      const date = getFormattedDate();
-
+      const today = await page.evaluate(() => {
+        const now = new Date();
+        return {
+          short: now.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }),
+          full: now.toLocaleDateString('ru-RU'),
+        };
+      });
       await expect(
-        noteCard.dateParagraph,
-        "Top note card date should match today's date",
-      ).toHaveText(date);
+        noteCard.editedDate,
+        'The edit date should be visible on the card',
+      ).toBeVisible();
+      await expect(
+        noteCard.editedDate,
+        "Top note card should display today's date in the browser locale",
+      ).toHaveText(today.short);
+      await expect(
+        noteCard.editedDate,
+        'The date tooltip should include the full day, month and year',
+      ).toHaveAttribute('title', today.full);
     });
 
     await test.step('Accessibility scan: Read View', async () => {
@@ -123,10 +134,12 @@ test.describe('notes crud', () => {
         });
         await a11yRead.captureViolationScreenshots(page, testInfo);
       }
-      expect.soft(
-        a11yRead.hasViolations(),
-        'Accessibility scan on "Read View" should have no violations',
-      ).toBe(false);
+      expect
+        .soft(
+          a11yRead.hasViolations(),
+          'Accessibility scan on "Read View" should have no violations',
+        )
+        .toBe(false);
     });
 
     await test.step('open delete dialog', async () => {
@@ -146,10 +159,12 @@ test.describe('notes crud', () => {
         });
         await a11yDelete.captureViolationScreenshots(page, testInfo);
       }
-      expect.soft(
-        a11yDelete.hasViolations(),
-        'Accessibility scan on "Delete Dialog" should have no violations',
-      ).toBe(false);
+      expect
+        .soft(
+          a11yDelete.hasViolations(),
+          'Accessibility scan on "Delete Dialog" should have no violations',
+        )
+        .toBe(false);
     });
 
     await test.step('confirm note deletion', async () => {
@@ -165,12 +180,3 @@ test.describe('notes crud', () => {
     });
   });
 });
-
-function getFormattedDate() {
-  const now = new Date();
-  const dd = String(now.getDate()).padStart(2, '0');
-  const mm = String(now.getMonth() + 1).padStart(2, '0');
-  const yyyy = String(now.getFullYear());
-  const formatted = `${dd}.${mm}.${yyyy}`;
-  return formatted;
-}
